@@ -31,5 +31,7 @@ opt-level = 3
 opt-level = 3
 
 [dev-dependencies]
+# Already in the tree through Rocket.
+log = "0.4"
 tempfile = "3"
 tokio-tungstenite = "0.21"

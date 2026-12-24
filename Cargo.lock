@@ -151,6 +151,7 @@ version = "0.7.0"
 dependencies = [
  "argon2",
  "getrandom 0.4.3",
+ "log",
  "minijinja",
  "rocket",
  "rocket_dyn_templates",

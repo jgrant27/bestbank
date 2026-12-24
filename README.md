@@ -201,8 +201,8 @@ cargo llvm-cov report --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs'     
 cargo llvm-cov report --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs' --html   # target/llvm-cov/html
 ```
 
-Current numbers (Rust 1.100, 106 tests): **lines 99.80%** (3 of 1524
-missed), **regions 99.58%** (7 of 1648), functions 99.18%. CI fails if
+Current numbers (Rust 1.100, 106 tests): **lines 99.80%** (3 of 1525
+missed), **regions 99.58%** (7 of 1649), functions 99.18%. CI fails if
 lines drop below 99.5%, regions below 99.4% or functions below 97.5%.
 
 Failure paths are tested by fault injection (`src/tests_faults.rs`):

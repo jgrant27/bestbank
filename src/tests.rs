@@ -17,14 +17,32 @@ fn log_only() -> bool {
     std::env::var_os("BESTBANK_TEST_LOG").is_some_and(|v| v == "log")
 }
 
+/// Formats every `log` record and throws it away.
+struct DiscardLogger;
+
+impl log::Log for DiscardLogger {
+    fn enabled(&self, _: &log::Metadata<'_>) -> bool {
+        true
+    }
+    fn log(&self, record: &log::Record<'_>) {
+        let _ = record.args().to_string();
+    }
+    fn flush(&self) {}
+}
+
 /// Install a global subscriber that enables every `tracing` level (output
-/// discarded), so the fields of log events are evaluated in tests too.
+/// discarded), so the fields of log events are evaluated in tests too. Every
+/// test that starts Rocket calls this first.
 pub(super) fn init_tracing() {
     static ONCE: std::sync::Once = std::sync::Once::new();
-    if log_only() {
-        return;
-    }
     ONCE.call_once(|| {
+        if log_only() {
+            // Set before Rocket sets its own, which would change the level
+            // again each time an app starts.
+            log::set_logger(&DiscardLogger).expect("first logger in the process");
+            log::set_max_level(log::LevelFilter::Trace);
+            return;
+        }
         let subscriber = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::new("trace"))
             .with_writer(std::io::sink)
@@ -37,12 +55,7 @@ pub(super) fn init_tracing() {
 /// App config pointing at `database_url`.
 pub(super) fn figment(database_url: &str) -> Figment {
     init_tracing();
-    let figment = rocket::Config::figment().merge(("database_url", database_url));
-    if log_only() {
-        // Rocket installs its `log` logger; let every level through.
-        return figment.merge(("log_level", "debug"));
-    }
-    figment
+    rocket::Config::figment().merge(("database_url", database_url))
 }
 
 #[test]
@@ -1931,6 +1944,7 @@ fn container_figment() -> Figment {
 
 #[rocket::async_test]
 async fn container_profile_requires_a_secret_key() {
+    init_tracing();
     let figment = container_figment();
     let config = rocket::Config::try_from(&figment).unwrap();
     assert_eq!(config.port, 8000);
