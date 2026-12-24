@@ -94,8 +94,7 @@ fn same_origin(request: &Request<'_>) -> bool {
     let allowed = request
         .rocket()
         .state::<AppConfig>()
-        .map(|c| c.allowed_origins.as_slice())
-        .unwrap_or_default();
+        .map_or_default(|c| c.allowed_origins.as_slice());
     if !allowed.is_empty() {
         return origin_of(claimed).is_some_and(|origin| {
             allowed

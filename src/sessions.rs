@@ -8,10 +8,9 @@
 
 use std::fmt::Write;
 
-use chrono::Utc;
 use sha2::{Digest, Sha256};
 
-use crate::db::{AppConfig, Db};
+use crate::db::{AppConfig, Db, now_millis};
 
 /// Name of the private session cookie.
 pub const SESSION_COOKIE: &str = "session";
@@ -27,10 +26,6 @@ pub struct SessionUser {
     pub session_id: String,
     pub user_id: i64,
     pub username: String,
-}
-
-fn now_millis() -> i64 {
-    Utc::now().timestamp_millis()
 }
 
 fn secs_to_millis(secs: u64) -> i64 {

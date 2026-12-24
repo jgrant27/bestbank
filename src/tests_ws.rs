@@ -57,8 +57,7 @@ impl Browser {
             extra = self
                 .extra_header
                 .as_ref()
-                .map(|h| format!("{h}\r\n"))
-                .unwrap_or_default(),
+                .map_or_default(|h| format!("{h}\r\n")),
         );
         stream.write_all(request.as_bytes()).await.unwrap();
         let mut raw = Vec::new();

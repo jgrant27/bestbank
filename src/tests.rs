@@ -10,11 +10,20 @@ use crate::db;
 use crate::hashing::hash_password;
 use crate::login::SESSION_COOKIE;
 
-/// App config pointing at `database_url`.
+/// True when the tests run without a `tracing` subscriber
+/// (`BESTBANK_TEST_LOG=log`). Events then go to the `log` crate, the fallback
+/// `tracing` compiles in because sqlx turns on its `log` feature.
+fn log_only() -> bool {
+    std::env::var_os("BESTBANK_TEST_LOG").is_some_and(|v| v == "log")
+}
+
 /// Install a global subscriber that enables every `tracing` level (output
 /// discarded), so the fields of log events are evaluated in tests too.
 pub(super) fn init_tracing() {
     static ONCE: std::sync::Once = std::sync::Once::new();
+    if log_only() {
+        return;
+    }
     ONCE.call_once(|| {
         let subscriber = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::new("trace"))
@@ -25,9 +34,31 @@ pub(super) fn init_tracing() {
     });
 }
 
+/// App config pointing at `database_url`.
 pub(super) fn figment(database_url: &str) -> Figment {
     init_tracing();
-    rocket::Config::figment().merge(("database_url", database_url))
+    let figment = rocket::Config::figment().merge(("database_url", database_url));
+    if log_only() {
+        // Rocket installs its `log` logger; let every level through.
+        return figment.merge(("log_level", "debug"));
+    }
+    figment
+}
+
+#[test]
+fn transaction_times_are_rfc_2822_in_utc() {
+    let at = |created_at| {
+        db::TransactionRow {
+            amount_cents: 1,
+            created_at,
+            kind: "deposit".into(),
+            counterparty: None,
+        }
+        .timestamp()
+    };
+    assert_eq!(at(1_798_113_655_999), "Thu, 24 Dec 2026 12:00:55 +0000");
+    assert_eq!(at(0), "Thu, 01 Jan 1970 00:00:00 +0000");
+    assert_eq!(at(i64::MAX), at(0), "out of range falls back to the epoch");
 }
 
 /// App with a fresh in-memory database (demo admin seeded).
@@ -512,8 +543,7 @@ async fn concurrent_withdrawals_cannot_overdraw() {
         client
             .cookies()
             .get_private(CSRF_COOKIE)
-            .map(|c| c.value().to_owned())
-            .unwrap_or_default()
+            .map_or_default(|c| c.value().to_owned())
     };
     client.get("/json/csrf").dispatch().await;
     client

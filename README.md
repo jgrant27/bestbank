@@ -186,18 +186,23 @@ Known advisories: Rocket 0.5.1 (the latest release) pins old hyper/rustls.
 HTTP/2 is disabled so the vulnerable `h2` isn't compiled in. The remaining
 rustls/webpki advisories affect TLS clients and certificate verification,
 which this server never does; they're ignored in `deny.toml` with reasons.
+sqlx 0.9 pins a SQLite with an advisory that needs a database file written by
+someone else, so it is ignored there too.
 
 ### Coverage
 
 ```
 rustup component add llvm-tools-preview
 cargo install --locked cargo-llvm-cov
-cargo llvm-cov --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs'          # summary
-cargo llvm-cov --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs' --html   # target/llvm-cov/html
+cargo llvm-cov clean --workspace
+cargo llvm-cov --no-report
+BESTBANK_TEST_LOG=log cargo llvm-cov --no-report -- --skip telemetry::
+cargo llvm-cov report --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs'          # summary
+cargo llvm-cov report --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs' --html   # target/llvm-cov/html
 ```
 
-Current numbers (stable Rust, 105 tests): **lines 99.55%** (7 of 1543
-missed), **regions 99.45%** (12 of 2188), functions 97.63%. CI fails if
+Current numbers (Rust 1.100, 106 tests): **lines 99.80%** (3 of 1524
+missed), **regions 99.58%** (7 of 1648), functions 99.18%. CI fails if
 lines drop below 99.5%, regions below 99.4% or functions below 97.5%.
 
 Failure paths are tested by fault injection (`src/tests_faults.rs`):
@@ -205,7 +210,9 @@ SQLite triggers that `RAISE(ABORT)` on a chosen insert/update/delete,
 renamed or dropped tables and columns, undecodable rows, a corrupted
 migration checksum, a second writer holding the lock, and a reader blocking
 `COMMIT`. Tests install a TRACE-level `tracing` subscriber so log fields are
-evaluated too.
+evaluated too. sqlx turns on the `log` feature of `tracing`, which compiles
+each event a second time for programs with no subscriber; the second run
+(`BESTBANK_TEST_LOG=log`) installs none, so that copy is tested as well.
 
 Deliberately excluded or left uncovered, and why:
 
@@ -222,10 +229,9 @@ Deliberately excluded or left uncovered, and why:
   `#[catch(429)]`: macro-generated closures/monomorphs (per-field error
   builders, `into_info`) that Rocket only calls in combinations that don't
   reach our code. Missing, duplicated, unknown and multipart fields are tested.
-* Field regions of four `tracing` events (`login.rs`, `register.rs`): with
-  the `log` feature (enabled by sqlx) `tracing` macros expand the fields
-  twice, once for the fallback that only runs when *no* subscriber is
-  installed; the events themselves are covered.
+* Three regions of two `tracing` events inside the tests in `telemetry.rs`:
+  the fallback copy again. Those tests install a subscriber, so the second
+  run skips them.
 * TLS-only code: none is left uncovered. The health probe's TLS mode (a
   TCP connect only, since it has no TLS client) is tested directly, and the
   TLS/container profiles are checked with `Config::tls_enabled()`.

@@ -6,10 +6,11 @@
 
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use rocket::fairing::AdHoc;
 use rocket::serde::Deserialize;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc2822;
 
 use crate::money::Cents;
 
@@ -117,13 +118,18 @@ pub struct TransactionRow {
 }
 
 impl TransactionRow {
-    pub fn timestamp(&self) -> DateTime<Utc> {
-        DateTime::from_timestamp_millis(self.created_at).unwrap_or_default()
+    /// When it happened, as RFC 2822 text in UTC.
+    pub fn timestamp(&self) -> String {
+        OffsetDateTime::from_unix_timestamp_nanos(i128::from(self.created_at) * 1_000_000)
+            .unwrap_or(OffsetDateTime::UNIX_EPOCH)
+            .format(&Rfc2822)
+            .unwrap_or_default()
     }
 }
 
-fn now_millis() -> i64 {
-    Utc::now().timestamp_millis()
+/// The current time in milliseconds since the Unix epoch.
+pub fn now_millis() -> i64 {
+    i64::try_from(OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000).unwrap_or(i64::MAX)
 }
 
 /// Open (creating if needed) the database and run migrations.
