@@ -176,7 +176,7 @@ cargo deny check                            # cargo install --locked cargo-deny
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of these on every pull request and
-push to `master`, plus a release build and a Docker build with a smoke test
+push to `main`, plus a release build and a Docker build with a smoke test
 (no-key refusal, health check, pages served). `deny.toml` fails the build on
 RustSec advisories, non-permissive licenses, unknown sources and OpenSSL.
 Dependabot (`.github/dependabot.yml`) proposes weekly Cargo, GitHub Actions

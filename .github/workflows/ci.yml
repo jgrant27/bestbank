@@ -1,11 +1,11 @@
 # Formatting, lint, tests, a coverage gate, dependency policy (RustSec advisories, licenses,
-# bans, sources) and a Docker smoke test on every PR and on pushes to master.
+# bans, sources) and a Docker smoke test on every PR and on pushes to main.
 # Third-party actions are pinned to commit SHAs; Dependabot keeps them fresh.
 name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

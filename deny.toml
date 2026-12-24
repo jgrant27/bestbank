@@ -16,10 +16,10 @@ all-features = false
 # the check unless it's listed under `ignore` with a reason.
 #
 # Note on GHSA-cq8v-f236-94qc / RUSTSEC "rand is unsound with a custom
-# logger using rand::rng()" (Dependabot alert #42 on master): master's
+# logger using rand::rng()" (Dependabot alert #42 on main): main's
 # lockfile pins rand 0.7.3. This branch resolves only patched versions
 # (rand 0.8.8, and rand 0.10.x >= 0.10.1 via sqlx), so nothing is ignored
-# here; the alert closes when these changes reach master.
+# here; the alert closes when these changes reach main.
 #
 # Rocket 0.5.1 (the latest release) pins hyper 0.14 / rustls 0.21 /
 # rustls-webpki 0.101, so the advisories below can't be fixed by updating.
