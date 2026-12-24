@@ -36,6 +36,9 @@ ignore = [
     { id = "RUSTSEC-2026-0098", reason = "rustls-webpki 0.101 via Rocket 0.5.1: certificate name constraints; we verify no peer certificates (no mTLS)" },
     { id = "RUSTSEC-2026-0099", reason = "rustls-webpki 0.101 via Rocket 0.5.1: wildcard name constraints; we verify no peer certificates (no mTLS)" },
     { id = "RUSTSEC-2026-0104", reason = "rustls-webpki 0.101 via Rocket 0.5.1: CRL parsing panic; we parse no CRLs (no mTLS)" },
+    { id = "RUSTSEC-2026-0382", reason = "rustls-webpki 0.101 via Rocket 0.5.1: distrusted intermediates in certificate paths; we verify no peer certificates (no mTLS)" },
+    # sqlx 0.9 only accepts libsqlite3-sys below 0.38; the fix is in a later one.
+    { id = "RUSTSEC-2026-0459", reason = "SQLite 3.53 via sqlx 0.9: needs a database and -wal file written by someone else; we only open our own database_url" },
 ]
 
 [licenses]

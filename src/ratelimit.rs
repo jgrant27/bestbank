@@ -222,6 +222,7 @@ mod tests {
 
     #[test]
     fn guards_allow_everything_when_no_limiter_is_configured() {
+        crate::tests::init_tracing();
         let client = rocket::local::blocking::Client::untracked(
             rocket::build().mount("/", routes![attempt]),
         )

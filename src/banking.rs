@@ -45,7 +45,7 @@ pub async fn account_info(db: &State<Db>, user: User) -> Result<Value, Status> {
         .iter()
         .map(|tx| {
             json!({
-                "time": tx.timestamp().to_rfc2822(),
+                "time": tx.timestamp(),
                 "amount": format_cents(tx.amount_cents),
                 "kind": tx.kind,
                 "counterparty": tx.counterparty,

@@ -17,12 +17,15 @@ FROM rust:${RUST_VERSION}-slim-${DEBIAN_RELEASE} AS build
 WORKDIR /src
 ENV CARGO_PROFILE_RELEASE_STRIP=true
 
-# Build dependencies first so they're cached across source-only changes.
+# Build dependencies first so they're cached across source-only changes. The
+# placeholder build must be cleaned away: the real sources are older than it, so
+# Cargo would otherwise keep the empty program.
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY migrations ./migrations
 RUN mkdir src && echo 'fn main() {}' > src/main.rs \
     && cargo build --release --locked \
-    && rm -rf src target/release/deps/bestbank-* target/release/bestbank*
+    && cargo clean --release --locked -p bestbank \
+    && rm -rf src
 
 COPY src ./src
 RUN cargo build --release --locked

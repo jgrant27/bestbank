@@ -7,7 +7,6 @@ edition = "2024"
 
 [dependencies]
 argon2 = "0.6"
-chrono = "0.4"
 getrandom = "0.4"
 # HTTP/2 is off: Rocket 0.5 pins h2 0.3, which has an unfixed DoS advisory
 # (RUSTSEC-2026-0258). HTTP/1.1 is plenty for this demo.
@@ -19,6 +18,8 @@ rocket_ws = "0.1.1"
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "derive"] }
+# Already in the tree through Rocket.
+time = { version = "0.3", features = ["formatting"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
@@ -30,5 +31,7 @@ opt-level = 3
 opt-level = 3
 
 [dev-dependencies]
+# Already in the tree through Rocket.
+log = "0.4"
 tempfile = "3"
 tokio-tungstenite = "0.21"

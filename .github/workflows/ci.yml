@@ -82,11 +82,14 @@ jobs:
       # App logic only: the tests and main.rs (process entry glue) are
       # excluded; README "Coverage" lists what remains uncovered and why.
       - name: Measure and enforce coverage
-        run: >-
-          cargo llvm-cov --locked
-          --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs'
-          --fail-under-lines 99.5 --fail-under-regions 99.4
-          --fail-under-functions 97.5
+        # The second run has no tracing subscriber, so events take the `log` fallback.
+        run: |
+          cargo llvm-cov --no-report --locked
+          BESTBANK_TEST_LOG=log cargo llvm-cov --no-report --locked -- --skip telemetry::
+          cargo llvm-cov report \
+            --ignore-filename-regex 'src/(tests[a-z_]*|main)\.rs' \
+            --fail-under-lines 99.5 --fail-under-regions 99.4 \
+            --fail-under-functions 97.5
 
   deny:
     name: cargo-deny (${{ matrix.checks }})
